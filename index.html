@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Topni ushla o'yini</title>
+<style>
+  body {
+    margin: 0;
+    background: linear-gradient(to bottom, #4facfe, #00f2fe);
+    overflow: hidden;
+    font-family: sans-serif;
+  }
+  #game {
+    width: 100%;
+    height: 100vh;
+    position: relative;
+  }
+  #player {
+    width: 100px;
+    height: 20px;
+    background: #ff0066;
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-radius: 10px;
+  }
+  .ball {
+    width: 25px;
+    height: 25px;
+    background: yellow;
+    border-radius: 50%;
+    position: absolute;
+  }
+  #score {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    font-size: 22px;
+    color: white;
+  }
+  #gameOver {
+
+    position: absolute;
+    top: 45%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: white;
+    font-size: 52px;
+    display: none;
+  }
+  button{
+    font-size: 30px;
+    background-color: yellow;
+    border-radius: 17%;
+    text-align: center;
+    left: 15px;
+  }
+</style>
+</head>
+<body>
+<div id="game">
+  <div id="player"></div>
+  <div id="score">Hisob: 0</div>
+  <div id="gameOver">O'yin tugadi! 🔥<br><button onclick="restart()">Qayta o'yna</button></div>
+  <p>2025 &copy; Alibek Jumanazarov "jasurovich"</p>
+</div>
+
+<script>
+const game = document.getElementById('game');
+const player = document.getElementById('player');
+const scoreText = document.getElementById('score');
+const gameOverText = document.getElementById('gameOver');
+let score = 0;
+let isGameOver = false;
+
+document.addEventListener('mousemove', e => {
+  const rect = game.getBoundingClientRect();
+  let x = e.clientX - rect.left - player.offsetWidth / 2;
+  if (x < 0) x = 0;
+  if (x > rect.width - player.offsetWidth) x = rect.width - player.offsetWidth;
+  player.style.left = x + 'px';
+});
+
+
+function createBall() {
+  if (isGameOver) return;
+  const ball = document.createElement('div');
+  ball.classList.add('ball');
+  ball.style.left = Math.random() * (window.innerWidth - 25) + 'px';
+  ball.style.top = '0px';
+  game.appendChild(ball);
+
+  let speed = 3 + Math.random() * 3;
+
+  function fall() {
+    if (isGameOver) {
+      ball.remove();
+      return;
+    }
+    let top = parseFloat(ball.style.top);
+    if (top + 25 >= window.innerHeight - 50) {
+      const playerX = parseFloat(player.style.left);
+      const ballX = parseFloat(ball.style.left);
+      if (ballX + 25 > playerX && ballX < playerX + 100) {
+        score++;
+        scoreText.textContent = "Hisob: " + score;
+        ball.remove();
+      } else {
+        gameOver();
+      }
+    } else {
+      ball.style.top = top + speed + 'px';
+      requestAnimationFrame(fall);
+    }
+  }
+  fall();
+}
+
+
+function startGame() {
+  score = 0;
+  scoreText.textContent = "Hisob: 0";
+  isGameOver = false;
+  gameOverText.style.display = 'none';
+
+  const ballInterval = setInterval(() => {
+    if (isGameOver) clearInterval(ballInterval);
+    else createBall();
+  }, 900);
+}
+
+function gameOver() {
+  isGameOver = true;
+  gameOverText.style.display = 'block';
+}
+
+function restart() {
+  document.querySelectorAll('.ball').forEach(b => b.remove());
+  startGame();
+}
+
+startGame();
+</script>
+</body>
+</html>
